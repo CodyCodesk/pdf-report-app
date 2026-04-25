@@ -14,17 +14,29 @@ export default function Home() {
   const [laden, setLaden] = useState(false)
 
   function handleFotoUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(e.target.files || []).slice(0, 4)
-    const promises = files.map(
-      (file) =>
-        new Promise<string>((resolve) => {
-          const reader = new FileReader()
-          reader.onload = () => resolve(reader.result as string)
-          reader.readAsDataURL(file)
-        })
-    )
-    Promise.all(promises).then((results) => setFotos(results))
-  }
+  const files = Array.from(e.target.files || []).slice(0, 4)
+  
+  const promises = files.map(
+    (file) =>
+      new Promise<string>((resolve) => {
+        const reader = new FileReader()
+        reader.onload = () => {
+          const img = new window.Image()
+          img.onload = () => {
+            const canvas = document.createElement("canvas")
+            canvas.width = img.width
+            canvas.height = img.height
+            const ctx = canvas.getContext("2d")!
+            ctx.drawImage(img, 0, 0)
+            resolve(canvas.toDataURL("image/jpeg", 0.85))
+          }
+          img.src = reader.result as string
+        }
+        reader.readAsDataURL(file)
+      })
+  )
+  Promise.all(promises).then((results) => setFotos(results))
+}
 
   function handleBeschreibung(index: number, wert: string) {
     const neu = [...beschreibungen]
